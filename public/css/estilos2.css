@@ -1,0 +1,130 @@
+
+
+body {
+    background-color: rgb(25, 135, 84) !important
+}
+
+footer{
+    background-color: #343a40 !important;
+    color: white !important;
+    width: 100%;
+    bottom: 0%;
+}
+
+
+.min-hv-100 {
+  min-height: 86vh !important;
+}
+
+.fit-content{
+    width: fit-content !important;
+    height: fit-content !important;
+}
+
+.contenedor {
+    width: fit-content !important;
+    height: 100% !important;
+}
+
+
+
+.btn-v1{
+  color: #000000;
+  border: 3px solid transparent;
+}
+
+.btn-v1:hover{
+  color: #4189e0;
+  border: 3px solid #4189e0;
+}
+
+
+
+
+/*otros estilos*/
+
+.radio-group-1 input[type="radio"] {
+  display: none;
+}
+
+/*borde y texto sin seleccion*/
+.radio-group-1 label {
+  position: relative;
+  color: #4189e0;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  border: 3px solid #4189e0;
+  padding: 1em 2em;
+  border-radius: 0.5em;
+  margin: 0.5em;
+}
+/*borde del circulo sin seleccion*/
+.radio-group-1 label:before {
+  content: "";
+  height: 2em;
+  width: 2em;
+  border: 3px solid #0063db;
+  border-radius: 50%;
+}
+
+/*borde y texto en seleccion*/
+.radio-group-1 input[type="radio"]:checked + label:before {
+  height: 1em;
+  width: 1em;
+  border: 1em solid #ffffff;
+  background-color: #4189e0;
+}
+
+/*borde del circulo y relleno en seleccion*/
+.radio-group-1 input[type="radio"]:checked + label {
+  background-color: #4189e0;
+  color: #ffffff;
+}
+
+
+/*con bordes*/
+
+.radio-group-1 input[type="radio"] {
+  display: none;
+  color: #2db168;
+}
+
+/*color de borde en seleecion y sin seleccion y texto sin seleccion*/
+.radio-group-1 label {
+  position: relative;
+  color: #2db168;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  border: 3px solid #2db168;
+  padding: .2em .7em;
+  border-radius: 0.5em;
+}
+/*borde del circulo sin seleccion*/
+.radio-group-1 label:before {
+  content: "";
+  height: 1em;
+  width: 1em;
+  border: 3px solid #2db168;
+  border-radius: 50%;
+}
+
+/*borde y texto en seleccion*/
+.radio-group-1 input[type="radio"]:checked + label:before {
+  border: 3px solid #ffffff;
+  background-color: #2db168;
+}
+
+/*borde del circulo y relleno en seleccion*/
+.radio-group-1 input[type="radio"]:checked + label {
+  background-color: #2db168;
+  color: #ffffff;
+}
+
+
+/*solo letras y boton*/

@@ -1,0 +1,86 @@
+
+
+body {
+    background-color: rgb(25, 135, 84) !important
+}
+
+footer{
+    background-color: #343a40 !important;
+    color: white !important;
+    width: 100%;
+    bottom: 0%;
+}
+
+
+.min-hv-100 {
+  min-height: 86vh !important;
+}
+
+.min-vh {
+  min-height: 80vh !important;
+}
+
+.fit-content{
+    width: fit-content !important;
+    height: fit-content !important;
+}
+
+.contenedor {
+    width: fit-content !important;
+    height: 100% !important;
+}
+
+
+
+.btn-v1{
+  color: #000000;
+  border: 3px solid transparent;
+}
+
+.btn-v1:hover{
+  color: #4189e0;
+  border: 3px solid #4189e0;
+}
+
+
+
+
+/*otros estilos*/
+
+
+.radio-group-1 input[type="radio"] {
+  display: none;
+}
+
+/*color de borde en seleecion y sin seleccion y texto sin seleccion*/
+.radio-group-1 label {
+  position: relative;
+  color: #2db168;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: .2em .7em;
+  border-radius: 0.5em;
+}
+/*borde del circulo sin seleccion*/
+.radio-group-1 label:before {
+  content: "";
+  height: 1em;
+  width: 1em;
+  border: 3px solid #2db168;
+  border-radius: 50%;
+}
+
+/*borde y texto en seleccion*/
+.radio-group-1 input[type="radio"]:checked + label:before {
+  border: 3px solid #2db168;
+  background-color: #2db168; 
+}
+
+/*borde del circulo y relleno en seleccion*/
+.radio-group-1 input[type="radio"]:checked + label {
+    border: 3px solid #2db168;
+  color: #2db168;
+}

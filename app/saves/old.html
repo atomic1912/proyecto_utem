@@ -1,0 +1,434 @@
+
+<footer>
+    <div class="environment">
+
+        <p>Page rendered in {elapsed_time} seconds using {memory_usage} MB of memory.</p>
+
+        <p>Environment: <?= ENVIRONMENT ?></p>
+
+    </div>
+
+    <div class="copyrights">
+
+        <p>&copy; <?= date('Y') ?> CodeIgniter Foundation. CodeIgniter is open source project released under the MIT
+            open source licence.</p>
+
+    </div>
+</footer>
+
+
+
+      <div class="col-12">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="gridCheck">
+          <label class="form-check-label" for="gridCheck">
+            Asignaciones
+          </label>
+        </div>
+      </div>
+
+
+
+
+
+
+
+      create table usuarios (
+id_usuario int primary key auto_increment
+,nombre varchar (50)
+,correo varchar (50) not null
+,contrasena varchar (50) not null
+,n_control int
+,n_trabajador int
+,grupo varchar (50)
+,asignatura varchar (50)
+,n_user int not null
+,creacion datetime
+);
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="modal fade" id="modalseguridad" tabindex="-1" aria-labelledby="exampleModalLiveLabel">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Alerta</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p>¿Estas seguro de enviar los datos?</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="btn1" class="btn btn-secondary" data-bs-dismiss="modal">Cacelar</button>
+            <button type="submit" id="btn2" class="btn btn-primary">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+      <input type="tel" id="phone" name="phone"
+  placeholder="123-45-678"
+  pattern="[0-9]{3}-[0-9]{2}-[0-9]{3}">
+
+
+  pattern="^[a-zA-Z0-9]+@gmail\.com$"
+
+  <input type="email" pattern="[a-z0-9._%+-]+@(?!(?:live|gmx|yahoo|outlook|msn|icloud|facebook|aol|zoho|yandex|lycox|inbox|myway|aim|goowy|juno|(?:hot|[gy]|google|short|at|proton|hush|lycos|fast)?mail)\\.\\w+$)[a-z0-9.-]+\\.[a-z]{2,4}" />
+  <input type="email" pattern="[a-z0-9._%+-]+@(?!(?:live|gmx|yahoo|outlook|msn|icloud|facebook|aol|zoho|yandex|lycox|inbox|myway|aim|goowy|juno|(?:hot|[gy]|google|short|at|proton|hush|lycos|fast)?mail)\\.\\w+$)[a-z0-9.-]+\\.[a-z]{2,4}" />
+  <input type="email" pattern="[a-z0-9._%+-]+@(?!(?:outlook|utem.edu|hotmail|gmail)\\.\\w+$)[a-z0-9.-]+\\.(?!(?:mx|com)\\.\\w+$)" />
+  <input type="email" pattern="[a-zA-Z0-9]{5,20}+@(outlook|utem.edu|hotmail|gmail)+(?!(?:mx|com)" />
+  <input type="email" pattern="[a-zA-Z0-9]{5,20}+@(outlook|utem.edu|hotmail|gmail)+(?!(?:mx|com)" />
+  <input type="email" pattern="[a-zA-Z0-9]{5,20}+@(outlook|utem.edu|hotmail|gmail)+(?!(?:mx|com)" />
+
+  <input type="email" pattern="[0-9]{2,13}" />
+
+  ---------
+  <?php
+
+namespace App\Controllers;
+
+use App\Controllers\BaseController;
+use App\Models\UsuariosModel;
+use CodeIgniter\HTTP\ResponseInterface;
+
+class UserRegis extends BaseController
+{
+    public function index()
+    {
+        return view('Restricted/userRegis');
+    }
+
+    public function registrarUsuario(){
+
+        try {
+
+
+        $reglas = [
+            'nombre' => 'required|min_length[3]',
+            'correo' => 'required|valid_email',
+            'contrasena' => 'required|min_length[3]',
+            'n_control' => 'required|min_length[3]',
+            'n_user' => 'required'//|min_length[3],
+        ];
+
+        //guardado de variables del post
+        $post = $this->request->getPost(
+            ['correo', 'contrasena', 'nombre', 'n_trabajador','asignatura','n_control', 'n_user','grupo']);
+
+        //requerimientos dependiendo el tipo de usuario
+        switch($post['n_user']){
+            case 'Alumno': $reglas["grupo"] = 'required'; break;               
+            case 'Maestro': $reglas["asignatura"] = 'required'; 
+                            $reglas["n_trabajador"] = 'required'; break;
+            default: break;
+        }
+
+        if (!$this->validate($reglas)){
+            //return redirect()->back()->withInput()->with('error', 'Los datos ingresados son erroneos o estan incompletos');
+            return redirect()->to('Restricted/userRegis')->with('error', 'Los datos ingresados son erroneos o estan incompletos');
+        }
+
+        $usuarios = new UsuariosModel();
+
+            $temp = $usuarios->where('correo', $post['correo'])->findAll();
+            if (!empty($temp)){
+                return redirect()->to('Restricted/userRegis')->with('error', 'Ya existe una cuenta con ese correo');
+            }
+
+            switch($post['n_user']){
+                case 'Alumno':
+
+                    $usuarios->insert([
+                        'nombre' => $post['nombre'],
+                        'correo' => $post['correo'],
+                        'contrasena' => $post['contrasena'],
+                        'n_trabajador' => "NA",
+                        'n_control' => $post['n_control'],
+                        'asignatura' => "NA",
+                        'grupo' => $post['grupo'],
+                        'n_user' => 1,
+                    ]);
+                    break;
+                case 'Maestro':
+
+                    $usuarios->insert([
+                        'nombre' => $post['nombre'],
+                        'correo' => $post['correo'],
+                        'contrasena' => $post['contrasena'],
+                        'n_trabajador' => $post['n_trabajador'],
+                        'n_control' => $post['n_control'],
+                        'asignatura' => $post['asignatura'],
+                        'grupo' => "NA",
+                        'n_user' => 2,
+                    ]);
+                    break;
+                case 'Administrador':
+
+                    $usuarios->insert([
+                        'nombre' => $post['nombre'],
+                        'correo' => $post['correo'],
+                        'contrasena' => $post['contrasena'],
+                        'n_trabajador' => $post['n_trabajador'],
+                        'n_control' => $post['n_control'],
+                        'asignatura' => "NA",      
+                        'grupo' => "NA",
+                        'n_user' => 3,
+                    ]);
+                    break;
+                default:
+            }
+
+        } catch (\Exception $e) {
+            //return view('home_page', $error);
+            
+            return redirect()->to('Restricted/userRegis')->with('error', 'Algo fallo de el Regsitro: ' . $e->getMessage());
+        }
+
+        //'contrasena' => password_hash($post['contrasena'], PASSWORD_DEFAULT), // Encriptar la contraseña
+        // Aquí se guardaría el usuario en la base de datos
+        // ...            
+        return redirect()->to('Restricted/userRegis')->with('success', 'Usuario registrado correctamente');
+        //return view ('Restricted/userRegis', $error);
+    }
+
+}
+
+
+
+
+------------
+<?php
+
+namespace App\Controllers;
+
+use App\Controllers\BaseController;
+use App\Models\UsuariosModel;
+use CodeIgniter\HTTP\ResponseInterface;
+
+class UserRegis extends BaseController
+{
+    public function index()
+    {
+        return view('Restricted/userRegis');
+    }
+
+    public function registrarUsuario(){
+
+        $reglas = [
+            'nombre' => 'required|min_length[3]',
+            'correo' => 'required|valid_email',
+            'contrasena' => 'required|min_length[3]',
+            'n_control' => 'required|min_length[3]',
+            'n_user' => 'required'//|min_length[3],
+        ];
+
+        switch($this->request->getPost(['n_user'])){
+            case 'Alumno': 
+                $reglas["grupo"] = 'required'; 
+                break;               
+            case 'Maestro': 
+                $reglas["asignatura"] = 'required'; 
+                $reglas["n_trabajador"] = 'required'; 
+                break;
+            default: break;
+        }
+
+        if (!$this->validate($reglas)){
+            //return redirect()->back()->withInput()->with('error', 'Los datos ingresados son erroneos o estan incompletos');
+            return redirect()->to('Restricted/userRegis')->with('error', 'Los datos ingresados son erroneos o estan incompletos');
+        }
+
+        //guardado de variables del post
+        $post = $this->request->getPost();
+        $usuarios = new UsuariosModel();
+        
+        try {
+            $temp = $usuarios->where('correo', $post['correo'])->findAll();
+            if (!empty($temp)){
+                return redirect()->to('Restricted/userRegis')->with('error', 'Ya existe una cuenta con ese correo');
+            }
+
+            switch($post['n_user']){
+                case 'Alumno':
+
+                    $usuarios->insert([
+                        'nombre' => $post['nombre'],
+                        'correo' => $post['correo'],
+                        'contrasena' => $post['contrasena'],
+                        'n_trabajador' => "NA",
+                        'n_control' => $post['n_control'],
+                        'asignatura' => "NA",
+                        'grupo' => $post['grupo'],
+                        'n_user' => 1,
+                    ]);
+                    break;
+                case 'Maestro':
+
+                    $usuarios->insert([
+                        'nombre' => $post['nombre'],
+                        'correo' => $post['correo'],
+                        'contrasena' => $post['contrasena'],
+                        'n_trabajador' => $post['n_trabajador'],
+                        'n_control' => $post['n_control'],
+                        'asignatura' => $post['asignatura'],
+                        'grupo' => "NA",
+                        'n_user' => 2,
+                    ]);
+                    break;
+                case 'Administrador':
+
+                    $usuarios->insert([
+                        'nombre' => $post['nombre'],
+                        'correo' => $post['correo'],
+                        'contrasena' => $post['contrasena'],
+                        'n_trabajador' => $post['n_trabajador'],
+                        'n_control' => $post['n_control'],
+                        'asignatura' => "NA",      
+                        'grupo' => "NA",
+                        'n_user' => 3,
+                    ]);
+                    break;
+                default:
+            }
+
+        } catch (\Exception $e) {
+            //return view('home_page', $error);
+            
+            return redirect()->to('Restricted/userRegis')->with('error', 'Algo fallo de el Regsitro: ' . $e->getMessage());
+        }
+
+        //'contrasena' => password_hash($post['contrasena'], PASSWORD_DEFAULT), // Encriptar la contraseña
+        // Aquí se guardaría el usuario en la base de datos
+        // ...            
+        return redirect()->to('Restricted/userRegis')->with('success', 'Usuario registrado correctamente');
+        //return view ('Restricted/userRegis', $error);
+    }
+
+}
+
+
+-----------------------------
+
+
+<?php
+
+namespace App\Controllers;
+
+use App\Controllers\BaseController;
+use App\Models\UsuariosModel;
+use CodeIgniter\HTTP\ResponseInterface;
+
+class Reporte extends BaseController
+{
+    public function index(){
+
+        if (session()->get('logged_in')){
+            return view("usuario/Reportes");
+        }else if (!session()->get('logged_in')){
+            return view("vwlogin/login");
+        }else{
+            return view('errors/html/error_404');
+        }
+    }
+
+
+    public function enviarReporte(){
+        $reglas = [
+            'input_ubicacion' => 'required',
+            'input_desc' => 'required|min_length[4]',
+            'formNum' => 'required'
+        ];
+
+        $errorText = 'Los datos ingresados son erroneos o estan incompletos';
+
+        // añadir validaciones por formulario
+        if ($this->request->getPost(['formNum'])=="1"){
+            $reglas["input_numserie"] = 'required';
+            $reglas["input_numinventario"] = 'required';
+            $reglas["input_nummesa"] = 'required';
+            $reglas["input_mesa"] = 'required';        
+            
+            //checar si faltan datos con le array reglas
+            if (!$this->validate($reglas)){return redirect()->to(base_url())->with('error', $errorText);}
+        }else{
+            $reglas["input_ubicacionex"] = 'required|min_length[4]';
+            $reglas["input_tipo"] = 'required';
+            
+            if (!$this->validate($reglas)){return redirect()->to(base_url())->with('error', $errorText);}
+        }
+                    
+        // guardar datos del post
+        $post = $this->request->getPost();
+
+        $ubicacion = '';
+        $detalles = '';
+        
+        // logica para base de datos
+        try{
+            $usuarios = new UsuariosModel();
+            switch($post['formNum']){
+                case '1':
+                    
+                    $ubicacion = 
+                    'Salon: ' . $post["input_ubicacion"] . ', ' . 
+                    'Numero de Serie: ' . $post["input_numserie"] . ', ' . 
+                    'Numero de Inventario: ' . $post["input_numinventario"] . ', ' .
+                    'Numero de Mesa: ' . $post["input_nummesa"] . ', ' .
+                    'Seccion de Mesa' . $post["input_mesa"]  ;
+                    $detalles = $post["input_desc"]  ;
+
+                    break;
+                case '2':
+
+                    $ubicacion = 
+                    'Salon: ' . $post["input_ubicacion"] . ', ' .  
+                    'Ubicacion exacta: ' . $post["input_ubicacionex"] . ', ' . 
+                    'Objeto afectado: ' . $post["input_numserie"] . ', ' . 
+                    $detalles = $post["input_desc"]  ;
+
+                    break;
+                default:
+            }
+            $usuarios->insert([
+                'ubicacion' => $ubicacion,
+                'detalles' => $detalles,
+                'id_remitente' => 'getID-BD',
+            ]);
+        }catch(\Exception $e){
+            //return view('home_page', $error);
+            return redirect()->to('usuario/Reportes')->with('error', 'Algo fallo de el Regsitro: ' . $e->getMessage());
+        }
+        
+
+    }
+
+}
+
+
+                    <option hidden selected>Por Meses</option>
+
+      <input type="tel" id="phone" name="phone"
+  placeholder="123-45-678"
+  pattern="[0-9]{3}-[0-9]{2}-[0-9]{3}">
+
+
+  pattern="^[a-zA-Z0-9]+@gmail\.com$"
+
+  <input type="email" pattern="[a-z0-9._%+-]+@(?!(?:live|gmx|yahoo|outlook|msn|icloud|facebook|aol|zoho|yandex|lycox|inbox|myway|aim|goowy|juno|(?:hot|[gy]|google|short|at|proton|hush|lycos|fast)?mail)\\.\\w+$)[a-z0-9.-]+\\.[a-z]{2,4}" />
+  <input type="email" pattern="[a-z0-9._%+-]+@(?!(?:live|gmx|yahoo|outlook|msn|icloud|facebook|aol|zoho|yandex|lycox|inbox|myway|aim|goowy|juno|(?:hot|[gy]|google|short|at|proton|hush|lycos|fast)?mail)\\.\\w+$)[a-z0-9.-]+\\.[a-z]{2,4}" />
+  <input type="email" pattern="[a-z0-9._%+-]+@(?!(?:outlook|utem.edu|hotmail|gmail)\\.\\w+$)[a-z0-9.-]+\\.(?!(?:mx|com)\\.\\w+$)" />
+  <input type="email" pattern="[a-zA-Z0-9]{5,20}+@(outlook|utem.edu|hotmail|gmail)+(?!(?:mx|com)" />
+  <input type="email" pattern="[a-zA-Z0-9]{5,20}+@(outlook|utem.edu|hotmail|gmail)+(?!(?:mx|com)" />
+  <input type="email" pattern="[a-zA-Z0-9]{5,20}+@(outlook|utem.edu|hotmail|gmail)+(?!(?:mx|com)" />
